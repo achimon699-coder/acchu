@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural Flight Deck - Canva Presentation</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glow-blue {
+      text-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
+    }
+    .glow-orange {
+      text-shadow: 0 0 10px rgba(249, 115, 22, 0.4);
+    }
+    .glow-green {
+      text-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+    }
+    .glow-red {
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+    .box-shadow-blue {
+      box-shadow: 0 0 15px rgba(14, 165, 233, 0.15);
+    }
+    .box-shadow-orange {
+      box-shadow: 0 0 15px rgba(249, 115, 22, 0.15);
+    }
+    .box-shadow-green {
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.15);
+    }
+    /* Simple slide visibility system */
+    .slide-container {
+      display: none;
+    }
+    .slide-container.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+  <!-- HUD Telemetry Header -->
+  <header class="border-b border-gray-800 bg-[#111827] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 box-shadow-blue z-10">
+    <div class="flex items-center gap-3">
+      <div class="p-2.5 bg-sky-500/10 rounded-lg border border-sky-500/30 text-sky-400">
+        <i data-lucide="brain" class="w-6 h-6 animate-pulse"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[10px] tracking-widest text-sky-500 uppercase font-bold">NEURAL COGNITIVE ANALYSIS</span>
+          <span class="px-1.5 py-0.5 rounded text-[9px] bg-sky-950 text-sky-300 font-mono border border-sky-800">STANDALONE HUD</span>
+        </div>
+        <h1 class="text-lg md:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          NEURAL FLIGHT DECK PRESENTATION
+        </h1>
+      </div>
+    </div>
+
+    <!-- Alert Indicator -->
+    <div id="header-alert" class="flex items-center gap-3 px-3.5 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 max-w-sm w-full md:w-auto">
+      <i data-lucide="shield-alert" class="w-5 h-5 flex-shrink-0"></i>
+      <div class="text-xs">
+        <div class="font-mono font-bold uppercase tracking-wider text-[10px]">COCKPIT STATE</div>
+        <div id="header-scenario-name" class="text-gray-400 truncate text-[11px]">Standard Cruise Baseline</div>
+      </div>
+    </div>
+
+    <!-- Vitals Telemetry Matrix -->
+    <div class="flex items-center gap-4 flex-wrap">
+      <div class="flex items-center gap-2.5 bg-gray-900/50 border border-gray-800 px-3 py-1.5 rounded-lg font-mono">
+        <i data-lucide="heart" class="w-4 h-4 text-red-500 animate-pulse"></i>
+        <div>
+          <div class="text-[9px] text-gray-500 leading-none">HEART RATE</div>
+          <div class="text-sm font-bold text-gray-200"><span id="metric-hr">72</span> <span class="text-[10px] text-gray-500 font-normal">BPM</span></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 bg-gray-900/50 border border-gray-800 px-3 py-1.5 rounded-lg font-mono">
+        <i data-lucide="activity" class="w-4 h-4 text-orange-400"></i>
+        <div>
+          <div class="text-[9px] text-gray-500 leading-none">STRESS INDEX</div>
+          <div class="text-sm font-bold text-gray-200"><span id="metric-stress">15</span>%</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 bg-gray-900/50 border border-gray-800 px-3 py-1.5 rounded-lg font-mono">
+        <i data-lucide="compass" class="w-4 h-4 text-sky-400"></i>
+        <div>
+          <div class="text-[9px] text-gray-500 leading-none">PFC RESOLUTION</div>
+          <div class="text-sm font-bold text-gray-200"><span id="metric-pfc">95</span>%</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 bg-gray-900/50 border border-gray-800 px-3 py-1.5 rounded-lg font-mono">
+        <i data-lucide="shield" class="w-4 h-4 text-sky-400"></i>
+        <div>
+          <div class="text-[9px] text-gray-500 leading-none">AUTONOMIC STATE</div>
+          <div id="metric-state" class="text-xs font-bold uppercase text-sky-400 glow-blue">PARASYMPATHETIC</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Slides Deck Display -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- Slide 1 Container -->
+    <div id="slide-container-duel" class="slide-container active flex-1 p-4 md:p-6 flex flex-col gap-6 overflow-y-auto">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded text-[10px] bg-red-500/20 text-red-400 font-mono font-bold border border-red-500/30">SLIDE 01 / NEURAL DUEL</span>
+          <span class="text-xs text-gray-500 font-mono">COGNITIVE AMORTIZATION IN CRISIS</span>
+        </div>
+        <h2 class="text-xl md:text-2xl font-black text-white tracking-tight">THE BIO-DUEL: LOGIC VS. PANIC</h2>
+        <p class="text-sm text-gray-400 mt-2 max-w-4xl leading-relaxed">
+          During an inflight emergency, the pilot's brain enters an immediate struggle. The Amygdala (the emotional alarm system) initiates a rapid "Low Road" response, releasing adrenaline to freeze or panic, while the Prefrontal Cortex (the logical computer) attempts a "High Road" systemic analysis.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div class="xl:col-span-7 bg-gray-900/60 border border-gray-800 rounded-xl p-5 flex flex-col relative min-h-[350px]">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs text-gray-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="brain-circuit" class="w-4 h-4 text-sky-400"></i> Sagittal Brain Map
+            </span>
+          </div>
+
+          <div class="flex-1 flex items-center justify-center relative min-h-[240px]">
+            <!-- Brain SVG -->
+            <svg viewBox="0 0 500 380" class="w-full max-w-[380px] h-auto">
+              <path d="M 120,310 C 70,300 40,240 40,180 C 40,80 120,40 240,40 C 380,40 460,100 460,180 C 460,250 420,290 380,300 C 360,305 340,295 330,310 C 310,340 300,350 280,350 C 260,350 250,320 250,290 C 250,270 230,270 210,270 C 180,270 160,315 120,310 Z" fill="#1f2937" stroke="#4b5563" stroke-width="2" class="opacity-50" />
+              <!-- Thalamus -->
+              <circle cx="260" cy="180" r="14" fill="#6b7280" />
+              <text x="260" y="183" fill="#fff" font-size="8" text-anchor="middle" font-family="monospace">TH</text>
+              <!-- Amygdala -->
+              <circle id="svg-amy-node" cx="200" cy="225" r="16" fill="#ef4444" class="opacity-80" />
+              <text x="200" y="228" fill="#fff" font-size="8" text-anchor="middle" font-family="monospace">AMY</text>
+              <!-- PFC -->
+              <path id="svg-pfc-node" d="M 120,55 C 75,90 75,140 100,175 C 115,195 135,195 145,175 C 155,145 155,95 120,55 Z" fill="#0ea5e9" class="opacity-75" />
+              <text x="115" y="125" fill="#fff" font-size="9" text-anchor="middle" font-family="monospace">PFC</text>
+              <!-- Pathways -->
+              <path d="M 255,190 Q 230,210 208,220" fill="none" stroke="#ef4444" stroke-width="2" />
+              <path d="M 272,175 Q 350,150 370,185" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="2,2" />
+              <path d="M 370,185 C 380,120 280,65 150,110" fill="none" stroke="#0ea5e9" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 flex flex-col gap-5">
+          <div id="duel-system-panel" class="p-4 rounded-xl border border-yellow-500/50 bg-yellow-500/10">
+            <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-gray-300">Dominant System</h4>
+            <h3 id="duel-system-title" class="text-base font-bold text-yellow-400 mt-1">BALANCED CONFLICT</h3>
+            <p id="duel-system-desc" class="text-xs text-gray-300 mt-1 leading-relaxed">Dual pathways are active in parallel. Cognitive reserves are sufficient for routine flight adjustments.</p>
+          </div>
+
+          <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-5 flex flex-col gap-4">
+            <h4 class="font-mono text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-800 pb-2">Manual Override Controls</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-mono"><span class="text-red-400">Adrenaline Level</span><span id="label-adrenaline">12%</span></div>
+              <input type="range" id="slider-adrenaline" min="0" max="100" value="12" class="w-full accent-red-500">
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-mono"><span class="text-sky-400">Cognitive Focus</span><span id="label-focus">95%</span></div>
+              <input type="range" id="slider-focus" min="0" max="100" value="95" class="w-full accent-sky-500">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 Container -->
+    <div id="slide-container-highway" class="slide-container flex-1 p-4 md:p-6 flex flex-col gap-6 overflow-y-auto">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded text-[10px] bg-orange-500/20 text-orange-400 font-mono font-bold border border-orange-500/30">SLIDE 02 / DOPAMINE HIGHWAY</span>
+          <span class="text-xs text-gray-500 font-mono">REWARD VS. MORTALITY RECEPTOR DRIVE</span>
+        </div>
+        <h2 class="text-xl md:text-2xl font-black text-white tracking-tight">THE DOPAMINE HIGHWAY: PRESS-ON-ITIS</h2>
+        <p class="text-sm text-gray-400 mt-2 max-w-4xl leading-relaxed">
+          The closer a pilot gets to their destination runway, the higher the anticipatory dopamine release inside the Nucleus Accumbens, creating severe unconscious cognitive resistance ("Press-on-itis") against aborting the flight or performing a safe go-around.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div class="xl:col-span-6 bg-gray-900/60 border border-gray-800 rounded-xl p-5 flex flex-col relative min-h-[350px]">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs text-gray-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-orange-400"></i> Mesolimbic Projection Pathway
+            </span>
+          </div>
+
+          <div class="flex-1 flex items-center justify-center relative min-h-[220px]">
+            <svg viewBox="0 0 450 320" class="w-full max-w-[340px] h-auto">
+              <!-- VTA Node -->
+              <circle cx="280" cy="220" r="15" fill="#1e1b4b" stroke="#f97316" stroke-width="2" />
+              <text x="280" y="244" fill="#f97316" font-size="8" font-family="monospace" text-anchor="middle">VTA</text>
+              <!-- NAc Node -->
+              <circle id="highway-nac" cx="210" cy="160" r="18" fill="#1e1b4b" stroke="#e11d48" stroke-width="2" />
+              <text x="210" y="190" fill="#e11d48" font-size="8" font-family="monospace" text-anchor="middle">NAc</text>
+              <!-- PFC Node -->
+              <circle cx="100" cy="100" r="18" fill="#172554" stroke="#0ea5e9" stroke-width="1.5" />
+              <text x="100" y="126" fill="#0ea5e9" font-size="8" font-family="monospace" text-anchor="middle">PFC</text>
+              <!-- Pathway lines -->
+              <path d="M 264,210 Q 235,185 224,174" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="3,3" />
+              <path d="M 191,148 Q 145,120 117,110" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,3" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="xl:col-span-6 flex flex-col gap-4">
+          <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-5 flex flex-col gap-4">
+            <h4 class="font-mono text-xs font-bold text-gray-300 uppercase tracking-wider border-b border-gray-800 pb-2">Continuation Bias Simulator</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-mono"><span class="text-gray-400">Runway Distance</span><span id="highway-dist-label" class="text-sky-400 font-bold">12 NM</span></div>
+                <input type="range" id="slider-distance" min="1" max="15" value="12" class="w-full accent-sky-500">
+              </div>
+              <div class="space-y-1.5">
+                <span class="text-xs font-mono text-gray-400 font-bold block">Adverse Weather State</span>
+                <div class="flex gap-2">
+                  <button id="btn-weather-mod" class="flex-1 py-1 px-2 rounded text-xs font-mono border bg-orange-500/10 text-orange-400 border-orange-500/30">Moderate</button>
+                  <button id="btn-weather-sev" class="flex-1 py-1 px-2 rounded text-xs font-mono border border-gray-800 text-gray-500">Severe Shear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 bg-gray-950/60 p-4 rounded-lg border border-gray-800">
+              <div>
+                <span class="text-[9px] font-mono text-gray-400 uppercase block">NAc DOPAMINE ANTICIPATION</span>
+                <span id="val-dopamine" class="text-xl font-mono text-orange-400 font-bold">32%</span>
+              </div>
+              <div>
+                <span class="text-[9px] font-mono text-gray-400 uppercase block">PLAN CONTINUATION BIAS</span>
+                <span id="val-bias" class="text-xl font-mono text-red-400 font-bold">40%</span>
+              </div>
+            </div>
+
+            <div id="highway-decision-box" class="flex flex-col gap-2">
+              <span class="text-xs font-mono text-gray-400 font-bold uppercase">Decision Resolution Node</span>
+              <div class="flex gap-2">
+                <button id="btn-choice-continue" class="flex-1 py-2 rounded bg-red-950/40 border border-red-900/40 text-red-300 text-xs font-mono cursor-pointer">Continue Approach</button>
+                <button id="btn-choice-goaround" class="flex-1 py-2 rounded bg-emerald-950/40 border border-emerald-900/40 text-emerald-300 text-xs font-mono cursor-pointer">Execute Go-Around</button>
+              </div>
+              <div id="highway-resolution" class="hidden text-xs p-3 rounded border bg-gray-950"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 Container -->
+    <div id="slide-container-reset" class="slide-container flex-1 p-4 md:p-6 flex flex-col gap-6 overflow-y-auto">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400 font-mono font-bold border border-emerald-500/30">SLIDE 03 / NEURAL REBOOT</span>
+          <span class="text-xs text-gray-500 font-mono">PARASYMPATHETIC OVERRIDE & DE-ESCALATION</span>
+        </div>
+        <h2 class="text-xl md:text-2xl font-black text-white tracking-tight">THE NEURAL RESET: BOX BREATHING</h2>
+        <p class="text-sm text-gray-400 mt-2 max-w-4xl leading-relaxed">
+          When an Amygdala Hijack occurs, the pilot can invoke a conscious biological manual override. By executing a Box Breathing cycle (4s Inhale, 4s Hold, 4s Exhale, 4s Hold), pulmonary stretch receptors stimulate the Vagus Nerve to release Acetylcholine and slow the sympathetic heart loop.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div class="xl:col-span-7 bg-gray-900/60 border border-gray-800 rounded-xl p-6 flex flex-col items-center justify-between min-h-[400px]">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-gray-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="wind" class="text-emerald-400 w-4 h-4"></i> Autonomic Breathing Console
+            </span>
+            <span class="text-[10px] text-emerald-400 font-mono bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">CYCLES: <span id="val-cycles">0</span></span>
+          </div>
+
+          <!-- Animated Breathing Box/Circle -->
+          <div class="flex-1 flex flex-col items-center justify-center p-4">
+            <div id="breathing-orb" class="w-32 h-32 rounded-full border-2 border-emerald-500 bg-emerald-500/10 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out">
+              <span id="breathing-timer" class="font-mono text-2xl font-black text-white">4s</span>
+            </div>
+            <div class="text-center mt-6">
+              <h3 id="breathing-directive" class="text-lg font-mono font-bold text-emerald-400 uppercase">SYSTEM IDLE</h3>
+              <p id="breathing-directive-sub" class="text-xs text-gray-500 mt-1">Ready to initiate Vagus Nerve Stimulation</p>
+            </div>
+          </div>
+
+          <div class="w-full flex justify-center gap-3 border-t border-gray-800 pt-4">
+            <button id="btn-breath-start" class="px-4 py-2 bg-emerald-500 text-black hover:bg-emerald-400 font-mono text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-black"></i> START RESET
+            </button>
+            <button id="btn-breath-stop" class="hidden px-4 py-2 bg-gray-800 text-gray-200 hover:bg-gray-700 font-mono text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 border border-gray-700">
+              <i data-lucide="square" class="w-3.5 h-3.5 fill-white"></i> STOP RESET
+            </button>
+            <button id="btn-breath-reset" class="px-3 py-2 border border-gray-800 text-gray-400 hover:text-gray-200 text-xs font-mono rounded-lg transition-colors cursor-pointer">RESET</button>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 flex flex-col gap-4">
+          <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-5 flex flex-col gap-4">
+            <h4 class="font-mono text-xs font-bold text-gray-300 uppercase tracking-wider border-b border-gray-800 pb-2 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Autonomic Bio-Feedback
+            </h4>
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-mono">
+                <span class="text-emerald-400">Cardiac Vagal Tone</span>
+                <span id="val-vagal-tone" class="text-gray-200 font-bold">15%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden border border-gray-800">
+                <div id="bar-vagal-tone" class="h-full bg-emerald-500 transition-all duration-1000" style="width: 15%"></div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-mono">
+                <span class="text-sky-400">Synaptic Acetylcholine</span>
+                <span id="val-acetylcholine" class="text-gray-200 font-bold">5%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden border border-gray-800">
+                <div id="bar-acetylcholine" class="h-full bg-sky-500 transition-all duration-1000" style="width: 5%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Log Box -->
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4 flex flex-col gap-2 h-44">
+            <div class="flex items-center gap-1.5 text-xs text-gray-400 font-mono uppercase border-b border-gray-900 pb-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-sky-400 animate-pulse"></i> Diagnostic Feed
+            </div>
+            <div id="reset-logs" class="flex-1 overflow-y-auto space-y-2 font-mono text-[10px] text-gray-400 pr-1">
+              <div class="border-b border-gray-900 pb-1.5 text-sky-300">Vagal Nerve baseline initialized. Sympathetic system dominant.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Speaker Notes Panel -->
+    <aside id="speaker-notes-aside" class="w-full lg:w-80 flex-shrink-0 bg-gray-950/90 border-t lg:border-t-0 lg:border-l border-gray-800 p-5 overflow-y-auto flex flex-col gap-6">
+      <div>
+        <div class="flex items-center gap-2 text-sky-400 mb-1">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider">SPEAKER / PILOT NOTES</span>
+        </div>
+        <h3 class="text-sm font-bold text-gray-200">INSTRUCTOR FLIGHT DECK BRIEF</h3>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Human Factors & Cognitive Neurobiology for flight instructors.</p>
+      </div>
+
+      <div class="h-[1px] bg-gray-900"></div>
+
+      <div class="flex-1 flex flex-col gap-4">
+        <h4 class="font-mono text-xs font-bold uppercase text-orange-400 flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i> Teaching Insights
+        </h4>
+        <ul id="speaker-notes-list" class="space-y-3 text-xs text-gray-300 font-sans leading-relaxed">
+          <!-- Dynamic speaking items populate here -->
+        </ul>
+      </div>
+
+      <div class="bg-gray-900/40 p-3 rounded border border-gray-800 text-[10px] text-gray-500 font-mono">
+        <div>REF: FAA-H-8083-2A (Risk Mgmt)</div>
+        <div>PATHWAY: Broadmann Areas 46/10 & Limbic Nuclei</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Presentation Toolbar & Slide Select Footer -->
+  <footer class="bg-[#05070b] border-t border-gray-800 p-4 flex flex-col xl:flex-row items-center justify-between gap-4 select-none">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="font-mono text-xs text-gray-400 font-bold tracking-wider flex items-center gap-1.5 uppercase">
+        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-500"></i> Pilot Scenario:
+      </span>
+      <div class="flex gap-2">
+        <button id="scen-normal" class="px-2.5 py-1 rounded text-xs font-mono border bg-emerald-500/20 text-emerald-300 border-emerald-500/60">Cruise Baseline</button>
+        <button id="scen-disorientation" class="px-2.5 py-1 rounded text-xs font-mono border bg-gray-900 border-gray-800 text-gray-400">AP Disconnect</button>
+        <button id="scen-crisis" class="px-2.5 py-1 rounded text-xs font-mono border bg-gray-900 border-gray-800 text-gray-400">Flameout Alert</button>
+      </div>
+    </div>
+
+    <!-- Deck Controls -->
+    <div class="flex items-center gap-3">
+      <button id="btn-autoplay" class="p-2 rounded-lg border bg-gray-900 text-gray-400 border-gray-800 hover:text-white transition-colors flex items-center gap-1 cursor-pointer">
+        <i data-lucide="play" class="w-4 h-4"></i>
+        <span class="text-xs font-mono hidden sm:inline">AUTOPLAY</span>
+      </button>
+
+      <div class="flex items-center bg-gray-900 rounded-lg border border-gray-800 p-1">
+        <button id="btn-slide-prev" class="p-1 hover:bg-gray-800 rounded text-gray-400 cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+        <div class="flex gap-1.5 px-3">
+          <button id="btn-slide-tab-1" class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-sky-500 text-black">1</button>
+          <button id="btn-slide-tab-2" class="px-2 py-0.5 rounded text-xs font-mono font-bold text-gray-400 hover:bg-gray-800">2</button>
+          <button id="btn-slide-tab-3" class="px-2 py-0.5 rounded text-xs font-mono font-bold text-gray-400 hover:bg-gray-800">3</button>
+        </div>
+        <button id="btn-slide-next" class="p-1 hover:bg-gray-800 rounded text-gray-400 cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-notes-toggle" class="px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 text-xs font-mono transition-colors">SPEAKER NOTES</button>
+      <button id="btn-stats-reset" class="px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-mono transition-colors">RESET SIM</button>
+    </div>
+  </footer>
+
+  <!-- Vanilla Script driving all elements with high-fidelity calculations -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Data Store
+    const SLIDES_CONTENT = {
+      'duel': [
+        'Explain that the "Low Road" is a direct pathway from sensory thalamus to amygdala taking only ~12ms, bypassing cortex for survival.',
+        'The "High Road" travels through sensory cortex to PFC taking ~35ms, permitting logical analysis.',
+        '"Amygdala Hijack" causes cognitive tunneling, causing pilots to ignore master warning alerts or freeze.',
+        'Stressor training and flight simulations aim to raise the amygdala trigger threshold.'
+      ],
+      'highway': [
+        'Explain "Press-on-itis" - the strong urge to continue landing under adverse weather due to runway proximity.',
+        'Dopamine acts as a reward prediction mechanism; as landing draws near, NAc dopamine reaches peak drive.',
+        'The stress of windshear further primes dopamine-associated decision loops, leading to higher hazard tolerance.',
+        'Aborting is perceived as an immediate dopamine drop or "loss", fueling plan continuation bias.'
+      ],
+      'reset': [
+        'Conscious deep breathing is the only autonomic nervous function that can be manually overridden.',
+        'Deep inhalation oxygenates alveolar capillaries; the 4s hold optimizes biological gaseous exchange.',
+        'The slow 4s exhalation triggers pulmonary stretch mechanoreceptors, activating the Vagus Nerve.',
+        'Vagal stimulation discharges Acetylcholine, acting as a natural neural brake on the heart rate.'
+      ]
+    };
+
+    // States
+    let activeSlide = 'duel'; // duel, highway, reset
+    let autoplaying = false;
+    let autoplayInterval = null;
+    let currentScenario = 'normal'; // normal, disorientation, crisis
+    
+    // Core metrics
+    let heartRate = 72;
+    let stressLevel = 15;
+    let adrenaline = 12;
+    let decisionAccuracy = 95;
+    
+    // Slide 2 States
+    let distanceToRunway = 12;
+    let weatherCondition = 'moderate'; // moderate, severe
+    
+    // Slide 3 States
+    let breathingActive = false;
+    let breathPhase = 'idle'; // idle, inhale, hold-full, exhale, hold-empty
+    let secondsRemaining = 4;
+    let breathCycles = 0;
+    let vagalTone = 15;
+    let acetylcholine = 5;
+    let breathTimerInterval = null;
+
+    // Elements cache
+    const elSlideDuel = document.getElementById('slide-container-duel');
+    const elSlideHighway = document.getElementById('slide-container-highway');
+    const elSlideReset = document.getElementById('slide-container-reset');
+
+    // Headers
+    const elMetricHr = document.getElementById('metric-hr');
+    const elMetricStress = document.getElementById('metric-stress');
+    const elMetricPfc = document.getElementById('metric-pfc');
+    const elMetricState = document.getElementById('metric-state');
+    const elHeaderAlert = document.getElementById('header-alert');
+    const elHeaderScenario = document.getElementById('header-scenario-name');
+
+    // Slide tabs
+    const btnTab1 = document.getElementById('btn-slide-tab-1');
+    const btnTab2 = document.getElementById('btn-slide-tab-2');
+    const btnTab3 = document.getElementById('btn-slide-tab-3');
+
+    // UI Updates
+    function updateHeaderTelemetry() {
+      elMetricHr.innerText = Math.round(heartRate);
+      elMetricStress.innerText = Math.round(stressLevel);
+      elMetricPfc.innerText = Math.round(decisionAccuracy);
+
+      if (breathingActive) {
+        elMetricState.innerText = "RESET ACTIVE";
+        elMetricState.className = "text-xs font-bold uppercase text-emerald-400 glow-green";
+      } else if (stressLevel > 70) {
+        elMetricState.innerText = "SYMPATHETIC";
+        elMetricState.className = "text-xs font-bold uppercase text-red-400 glow-red";
+      } else {
+        elMetricState.innerText = "PARASYMPATHETIC";
+        elMetricState.className = "text-xs font-bold uppercase text-sky-400 glow-blue";
+      }
+    }
+
+    function renderSlideNotes() {
+      const list = document.getElementById('speaker-notes-list');
+      list.innerHTML = '';
+      const notes = SLIDES_CONTENT[activeSlide];
+      notes.forEach(note => {
+        const li = document.createElement('li');
+        li.className = 'flex gap-2';
+        li.innerHTML = `<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-sky-500 flex-shrink-0 mt-0.5"></i><span>${note}</span>`;
+        list.appendChild(li);
+      });
+      lucide.createIcons();
+    }
+
+    function switchSlide(slideId) {
+      activeSlide = slideId;
+      elSlideDuel.classList.remove('active');
+      elSlideHighway.classList.remove('active');
+      elSlideReset.classList.remove('active');
+
+      btnTab1.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold text-gray-400 hover:bg-gray-800';
+      btnTab2.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold text-gray-400 hover:bg-gray-800';
+      btnTab3.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold text-gray-400 hover:bg-gray-800';
+
+      if (slideId === 'duel') {
+        elSlideDuel.classList.add('active');
+        btnTab1.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-sky-500 text-black';
+      } else if (slideId === 'highway') {
+        elSlideHighway.classList.add('active');
+        btnTab2.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-sky-500 text-black';
+      } else if (slideId === 'reset') {
+        elSlideReset.classList.add('active');
+        btnTab3.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-sky-500 text-black';
+      }
+      renderSlideNotes();
+    }
+
+    // Slide 1 logic
+    const sliderAdr = document.getElementById('slider-adrenaline');
+    const sliderFoc = document.getElementById('slider-focus');
+    const labelAdr = document.getElementById('label-adrenaline');
+    const labelFoc = document.getElementById('label-focus');
+
+    function updateSlide1Duel() {
+      labelAdr.innerText = sliderAdr.value + '%';
+      labelFoc.innerText = sliderFoc.value + '%';
+      
+      const adr = parseInt(sliderAdr.value);
+      const foc = parseInt(sliderFoc.value);
+
+      // Adjust metrics
+      adrenaline = adr;
+      heartRate = 65 + (adr * 1.1);
+      stressLevel = Math.min(100, adr * 1.05);
+      decisionAccuracy = Math.max(10, Math.round(100 - (adr * 0.7) + (foc * 0.3)));
+      updateHeaderTelemetry();
+
+      // Visual updates on SVG Brain Nodes
+      document.getElementById('svg-amy-node').setAttribute('r', 15 + adr * 0.1);
+      
+      // Update text panels
+      const sysTitle = document.getElementById('duel-system-title');
+      const sysDesc = document.getElementById('duel-system-desc');
+      const sysPanel = document.getElementById('duel-system-panel');
+
+      if (adr > 70) {
+        sysTitle.innerText = "AMYGDALA DOMINANT (FIGHT/FLIGHT)";
+        sysDesc.innerText = "Sensory inputs routed directly through the low-road bypass. Severe tunnel vision. Checklists ignored.";
+        sysPanel.className = "p-4 rounded-xl border border-red-500/50 bg-red-500/10";
+      } else if (foc > 65) {
+        sysTitle.innerText = "PREFRONTAL CORTEX ACTIVE";
+        sysDesc.innerText = "Top-down executive cognitive inhibition active. Logical spatial checklists successfully prioritized.";
+        sysPanel.className = "p-4 rounded-xl border border-sky-500/50 bg-sky-500/10";
+      } else {
+        sysTitle.innerText = "BALANCED CONFLICT";
+        sysDesc.innerText = "Standard parallel routing. Normal cognitive operations active. Suitable for routine checklist management.";
+        sysPanel.className = "p-4 rounded-xl border border-yellow-500/50 bg-yellow-500/10";
+      }
+    }
+
+    sliderAdr.addEventListener('input', updateSlide1Duel);
+    sliderFoc.addEventListener('input', updateSlide1Duel);
+
+    // Slide 2 logic
+    const sliderDist = document.getElementById('slider-distance');
+    const distLabel = document.getElementById('highway-dist-label');
+    const btnWeatherMod = document.getElementById('btn-weather-mod');
+    const btnWeatherSev = document.getElementById('btn-weather-sev');
+    const valDopamine = document.getElementById('val-dopamine');
+    const valBias = document.getElementById('val-bias');
+
+    function updateSlide2Highway() {
+      const dist = parseInt(sliderDist.value);
+      distLabel.innerText = dist + ' NM';
+      
+      const computedDopamine = Math.min(100, Math.round(15 + (15 - dist) * 5.6));
+      const planContinuationBias = Math.min(99, Math.round(computedDopamine * 0.95 + (weatherCondition === 'severe' ? 10 : 0)));
+
+      valDopamine.innerText = computedDopamine + '%';
+      valBias.innerText = planContinuationBias + '%';
+
+      // SVG scale
+      document.getElementById('highway-nac').setAttribute('r', 16 + computedDopamine * 0.1);
+
+      // Adjust vitals temporarily
+      stressLevel = Math.min(100, Math.max(30, 45 + (15 - dist) * 3));
+      decisionAccuracy = Math.max(15, 100 - planContinuationBias);
+      updateHeaderTelemetry();
+    }
+
+    sliderDist.addEventListener('input', updateSlide2Highway);
+    btnWeatherMod.addEventListener('click', () => {
+      weatherCondition = 'moderate';
+      btnWeatherMod.className = "flex-1 py-1 px-2 rounded text-xs font-mono border bg-orange-500/10 text-orange-400 border-orange-500/30";
+      btnWeatherSev.className = "flex-1 py-1 px-2 rounded text-xs font-mono border border-gray-800 text-gray-500";
+      updateSlide2Highway();
+    });
+    btnWeatherSev.addEventListener('click', () => {
+      weatherCondition = 'severe';
+      btnWeatherSev.className = "flex-1 py-1 px-2 rounded text-xs font-mono border bg-red-500/10 text-red-400 border-red-500/30 glow-red";
+      btnWeatherMod.className = "flex-1 py-1 px-2 rounded text-xs font-mono border border-gray-800 text-gray-500";
+      updateSlide2Highway();
+    });
+
+    // Decisions Slide 2
+    document.getElementById('btn-choice-continue').addEventListener('click', () => {
+      const res = document.getElementById('highway-resolution');
+      res.classList.remove('hidden');
+      res.innerHTML = `<strong class="text-red-400 font-bold block mb-1">APPROACH CONTINUED (CRITICAL HAZARD)</strong>
+      Aircraft entered localized severe windshear at 150 feet altitude. GPWS 'PULL UP' warning triggered. Heart rate spiked to 165 BPM. Risk optimization compromised.`;
+      
+      stressLevel = 95;
+      decisionAccuracy = 20;
+      updateHeaderTelemetry();
+    });
+
+    document.getElementById('btn-choice-goaround').addEventListener('click', () => {
+      const res = document.getElementById('highway-resolution');
+      res.classList.remove('hidden');
+      res.innerHTML = `<strong class="text-emerald-400 font-bold block mb-1">GO-AROUND INITIATED (SAFE RECOVERY)</strong>
+      Sub-cortical goal bias successfully inhibited. Full thrust applied, aircraft climbing to FL040 clear of windshear cells. Vitals stabilizing.`;
+
+      stressLevel = 45;
+      decisionAccuracy = 95;
+      updateHeaderTelemetry();
+    });
+
+    // Slide 3 logic
+    const orb = document.getElementById('breathing-orb');
+    const timerText = document.getElementById('breathing-timer');
+    const directiveText = document.getElementById('breathing-directive');
+    const directiveSub = document.getElementById('breathing-directive-sub');
+    const valCycles = document.getElementById('val-cycles');
+    const valVagal = document.getElementById('val-vagal-tone');
+    const barVagal = document.getElementById('bar-vagal-tone');
+    const valAcetyl = document.getElementById('val-acetylcholine');
+    const barAcetyl = document.getElementById('bar-acetylcholine');
+    const logsBox = document.getElementById('reset-logs');
+
+    function appendLog(msg) {
+      const d = document.createElement('div');
+      d.className = "border-b border-gray-900 pb-1.5 text-sky-300";
+      d.innerHTML = `<span class="text-gray-600 block">[UTC 09:12] VAGAL SIM:</span> ${msg}`;
+      logsBox.insertBefore(d, logsBox.firstChild);
+    }
+
+    function runBreathPhase() {
+      if (!breathingActive) return;
+
+      timerText.innerText = secondsRemaining + 's';
+
+      if (secondsRemaining <= 1) {
+        // Transition phases
+        if (breathPhase === 'inhale') {
+          breathPhase = 'hold-full';
+          directiveText.innerText = "HOLD BREATH";
+          directiveText.className = "text-lg font-mono font-bold text-amber-400 glow-orange";
+          directiveSub.innerText = "Retain oxygen, maintain alveolar pressure";
+          orb.className = "w-44 h-44 rounded-full border-2 border-orange-500 bg-orange-500/20 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out";
+          appendLog("Phase transition: HOLD. Enhancing cardiovascular oxygenation.");
+        } else if (breathPhase === 'hold-full') {
+          breathPhase = 'exhale';
+          directiveText.innerText = "EXHALE SLOWLY";
+          directiveText.className = "text-lg font-mono font-bold text-emerald-400 glow-green";
+          directiveSub.innerText = "Trigger mechanoreceptors, stimulate cardiac Vagus branch";
+          orb.className = "w-28 h-28 rounded-full border-2 border-emerald-500 bg-emerald-500/20 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out";
+          appendLog("Phase transition: EXHALE. Activating cardiac parasympathetic brake.");
+        } else if (breathPhase === 'exhale') {
+          breathPhase = 'hold-empty';
+          directiveText.innerText = "HOLD EMPTY";
+          directiveText.className = "text-lg font-mono font-bold text-purple-400";
+          directiveSub.innerText = "Stabilize blood carbon dioxide and break hyperventilation";
+          orb.className = "w-28 h-28 rounded-full border-2 border-purple-500 bg-purple-500/20 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out";
+          appendLog("Phase transition: HOLD EMPTY. Balancing gas exchange ratio.");
+        } else {
+          breathPhase = 'inhale';
+          breathCycles += 1;
+          valCycles.innerText = breathCycles;
+          directiveText.innerText = "INHALE DEEPLY";
+          directiveText.className = "text-lg font-mono font-bold text-sky-400 glow-blue";
+          directiveSub.innerText = "Fill lung volume with pure oxygenated atmosphere";
+          orb.className = "w-44 h-44 rounded-full border-2 border-sky-500 bg-sky-500/20 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out";
+          appendLog(`Cycle ${breathCycles} completed. Initiating next inhale phase.`);
+        }
+        secondsRemaining = 4;
+      } else {
+        secondsRemaining -= 1;
+      }
+
+      // Gradual bio improvement during breathing
+      heartRate = Math.max(68, heartRate - 1.2);
+      stressLevel = Math.max(15, stressLevel - 1.5);
+      decisionAccuracy = Math.min(98, decisionAccuracy + 1.8);
+      
+      vagalTone = Math.min(100, vagalTone + 3);
+      acetylcholine = Math.min(100, acetylcholine + 3.5);
+
+      valVagal.innerText = Math.round(vagalTone) + '%';
+      barVagal.style.width = vagalTone + '%';
+      valAcetyl.innerText = Math.round(acetylcholine) + '%';
+      barAcetyl.style.width = acetylcholine + '%';
+
+      updateHeaderTelemetry();
+    }
+
+    document.getElementById('btn-breath-start').addEventListener('click', () => {
+      breathingActive = true;
+      breathPhase = 'inhale';
+      secondsRemaining = 4;
+      
+      document.getElementById('btn-breath-start').classList.add('hidden');
+      document.getElementById('btn-breath-stop').classList.remove('hidden');
+
+      directiveText.innerText = "INHALE DEEPLY";
+      directiveText.className = "text-lg font-mono font-bold text-sky-400 glow-blue";
+      orb.className = "w-44 h-44 rounded-full border-2 border-sky-500 bg-sky-500/20 flex items-center justify-center text-center transition-all duration-[4000ms] ease-in-out";
+      
+      appendLog("Deep vagal reboot initialized. Initiating diaphragmatic loop.");
+      
+      if (breathTimerInterval) clearInterval(breathTimerInterval);
+      breathTimerInterval = setInterval(runBreathPhase, 1000);
+      updateHeaderTelemetry();
+    });
+
+    document.getElementById('btn-breath-stop').addEventListener('click', () => {
+      breathingActive = false;
+      document.getElementById('btn-breath-start').classList.remove('hidden');
+      document.getElementById('btn-breath-stop').classList.add('hidden');
+      clearInterval(breathTimerInterval);
+      directiveText.innerText = "SYSTEM IDLE";
+      directiveText.className = "text-lg font-mono font-bold text-gray-400";
+      directiveSub.innerText = "Breathing program suspended.";
+      orb.className = "w-32 h-32 rounded-full border border-gray-700 bg-gray-800/40 flex items-center justify-center text-center";
+      updateHeaderTelemetry();
+    });
+
+    document.getElementById('btn-breath-reset').addEventListener('click', () => {
+      breathCycles = 0;
+      valCycles.innerText = "0";
+      vagalTone = 15;
+      acetylcholine = 5;
+      valVagal.innerText = '15%';
+      barVagal.style.width = '15%';
+      valAcetyl.innerText = '5%';
+      barAcetyl.style.width = '5%';
+      appendLog("Bio counters reset to baseline default.");
+    });
+
+    // Slide Switching Actions
+    btnTab1.addEventListener('click', () => switchSlide('duel'));
+    btnTab2.addEventListener('click', () => switchSlide('highway'));
+    btnTab3.addEventListener('click', () => switchSlide('reset'));
+
+    document.getElementById('btn-slide-prev').addEventListener('click', () => {
+      if (activeSlide === 'duel') switchSlide('reset');
+      else if (activeSlide === 'highway') switchSlide('duel');
+      else if (activeSlide === 'reset') switchSlide('highway');
+    });
+
+    document.getElementById('btn-slide-next').addEventListener('click', () => {
+      if (activeSlide === 'duel') switchSlide('highway');
+      else if (activeSlide === 'highway') switchSlide('reset');
+      else if (activeSlide === 'reset') switchSlide('duel');
+    });
+
+    // Scenario selectors
+    const scenNormal = document.getElementById('scen-normal');
+    const scenDis = document.getElementById('scen-disorientation');
+    const scenCrisis = document.getElementById('scen-crisis');
+
+    function resetScenBtnStyles() {
+      scenNormal.className = "px-2.5 py-1 rounded text-xs font-mono border bg-gray-900 border-gray-800 text-gray-400";
+      scenDis.className = "px-2.5 py-1 rounded text-xs font-mono border bg-gray-900 border-gray-800 text-gray-400";
+      scenCrisis.className = "px-2.5 py-1 rounded text-xs font-mono border bg-gray-900 border-gray-800 text-gray-400";
+    }
+
+    scenNormal.addEventListener('click', () => {
+      resetScenBtnStyles();
+      scenNormal.className = "px-2.5 py-1 rounded text-xs font-mono border bg-emerald-500/20 text-emerald-300 border-emerald-500/60";
+      
+      heartRate = 72;
+      stressLevel = 15;
+      adrenaline = 12;
+      decisionAccuracy = 95;
+      
+      elHeaderAlert.className = "flex items-center gap-3 px-3.5 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 max-w-sm w-full md:w-auto";
+      elHeaderScenario.innerText = "Cruise Baseline Stabilized";
+      updateHeaderTelemetry();
+    });
+
+    scenDis.addEventListener('click', () => {
+      resetScenBtnStyles();
+      scenDis.className = "px-2.5 py-1 rounded text-xs font-mono border bg-orange-500/20 text-orange-300 border-orange-500/60";
+      
+      heartRate = 125;
+      stressLevel = 68;
+      adrenaline = 70;
+      decisionAccuracy = 55;
+
+      elHeaderAlert.className = "flex items-center gap-3 px-3.5 py-2 rounded-lg border bg-orange-500/10 border-orange-500/30 text-orange-400 max-w-sm w-full md:w-auto";
+      elHeaderScenario.innerText = "Autopilot Disconnect Alert";
+      updateHeaderTelemetry();
+    });
+
+    scenCrisis.addEventListener('click', () => {
+      resetScenBtnStyles();
+      scenCrisis.className = "px-2.5 py-1 rounded text-xs font-mono border bg-red-500/20 text-red-300 border-red-500/60 animate-pulse";
+      
+      heartRate = 155;
+      stressLevel = 90;
+      adrenaline = 85;
+      decisionAccuracy = 35;
+
+      elHeaderAlert.className = "flex items-center gap-3 px-3.5 py-2 rounded-lg border bg-red-500/10 border-red-500/30 text-red-400 max-w-sm w-full md:w-auto";
+      elHeaderScenario.innerText = "Engine Out Checklist Needed";
+      updateHeaderTelemetry();
+    });
+
+    // Global reset
+    document.getElementById('btn-stats-reset').addEventListener('click', () => {
+      heartRate = 72;
+      stressLevel = 15;
+      adrenaline = 12;
+      decisionAccuracy = 95;
+      updateHeaderTelemetry();
+      appendLog("Telemetry counters calibrated back to ground testing standard.");
+    });
+
+    // Notes toggle
+    let notesActive = true;
+    document.getElementById('btn-notes-toggle').addEventListener('click', () => {
+      const aside = document.getElementById('speaker-notes-aside');
+      notesActive = !notesActive;
+      if (notesActive) {
+        aside.classList.remove('hidden');
+        document.getElementById('btn-notes-toggle').className = "px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 text-xs font-mono transition-colors";
+      } else {
+        aside.classList.add('hidden');
+        document.getElementById('btn-notes-toggle').className = "px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-900 text-gray-400 text-xs font-mono transition-colors";
+      }
+    });
+
+    // Initialize View
+    switchSlide('duel');
+    updateHeaderTelemetry();
+  </script>
+</body>
+</html>
